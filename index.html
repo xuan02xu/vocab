@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>單字本</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="單字本">
+<meta name="theme-color" content="#2340d8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1024);--ink:light-dark(#15182b,#eef0fa);--mut:light-dark(#5b6075,#a3a8c3);
+--line:light-dark(#e3e5ee,#272c4d);--soft:light-dark(#f3f4f9,#161a36);
+--co:light-dark(#2340d8,#3352f0);--co2:light-dark(#1a2f9e,#24349e);--hi:#ffe14d;--ok:light-dark(#17824a,#4cd28a);--bad:light-dark(#d33a3f,#ff7a7e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.en{font-family:Newsreader,Georgia,serif}
+.wrap{max-width:860px;margin:0 auto;padding:max(clamp(16px,3vw,32px),env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) max(64px,env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left))}
+header{display:flex;flex-wrap:wrap;align-items:end;gap:12px 20px;margin-bottom:20px}
+h1{font-size:clamp(30px,5vw,40px);line-height:1.05;margin:0;letter-spacing:-.01em}
+h1 span{background:linear-gradient(transparent 58%,var(--hi) 58%);padding:0 .08em}
+.sub{color:var(--mut);font-size:14px;margin-top:6px}
+.tabs{display:flex;gap:6px;margin-left:auto;background:var(--soft);padding:4px;border-radius:12px}
+.tabs button{border:0;background:none;color:var(--mut);font:500 15px "Noto Sans TC",sans-serif;padding:0 16px;min-height:40px;border-radius:9px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--co);color:#fff}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500}
+.btn.pri{background:var(--co);border-color:var(--co);color:#fff}
+.btn.hl{background:var(--hi);border-color:var(--hi);color:#15182b}
+.btn.danger{color:var(--bad)}.btn.danger.armed{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+input[type=text],input[type=search],input[type=password],select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
+textarea{min-height:110px;resize:vertical}
+label.f{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.hidden{display:none!important}
+.card{background:var(--co);color:#fff;border-radius:20px;padding:clamp(20px,4vw,36px);min-height:380px;display:flex;flex-direction:column;gap:18px;position:relative;overflow:hidden;box-shadow:0 18px 40px -22px var(--co2)}
+.card::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.14),transparent 70%);pointer-events:none}
+.bar{height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--hi);transition:width .3s}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:14px;opacity:.85}
+.quit{background:none;border:0;color:#fff;text-decoration:underline;text-underline-offset:3px;font-size:14px;min-height:36px;padding:0 4px;cursor:pointer}
+.prompt{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.prompt .big{font-size:clamp(34px,7vw,60px);line-height:1.08;overflow-wrap:anywhere}
+.prompt .zh{font-weight:700;font-size:clamp(28px,6vw,48px)}
+.prompt .note{opacity:.8;font-size:15px}
+.spk{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;flex:none;vertical-align:middle}
+.spk svg{width:20px;height:20px}
+.spk.huge{width:96px;height:96px;border-width:2px}.spk.huge svg{width:40px;height:40px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card input[type=text]{background:#fff;color:#15182b;border:0;font-size:20px;min-height:52px;flex:1 1 220px}
+.card .btn{border-color:rgba(255,255,255,.5);background:transparent;color:#fff}
+.card .btn.hl{background:var(--hi);border-color:var(--hi);color:#15182b}
+.card .btn.pri{background:var(--co);border-color:var(--co);color:#fff;font-weight:700}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.choices button{min-height:56px;border-radius:12px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;font-size:17px;text-align:left;padding:10px 14px;cursor:pointer}
+.choices button b{opacity:.6;font-weight:500;margin-right:8px}
+.choices button.right{background:var(--hi);color:#15182b;border-color:var(--hi)}
+.choices button.wrong{background:#ff7a7e;color:#15182b;border-color:#ff7a7e}
+.slip{background:#fff;color:#15182b;border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.slip .v{font-weight:700;font-size:15px}.slip .v.ok{color:#17824a}.slip .v.no{color:#d33a3f}
+.slip mark{background:linear-gradient(transparent 50%,var(--hi) 50%);color:inherit;font-size:22px}
+.slip .spk{border-color:#15182b}
+.slip .grow{flex:1 1 160px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.modes label{display:block;border:1px solid rgba(255,255,255,.4);border-radius:14px;padding:14px;cursor:pointer;background:rgba(255,255,255,.06)}
+.modes input{position:absolute;opacity:0}
+.modes label:has(input:checked){background:#fff;color:#15182b;border-color:#fff}
+.modes label:has(input:focus-visible){outline:3px solid var(--hi)}
+.modes b{display:block;font-size:17px}.modes small{opacity:.75;font-size:13px}
+.card select{background:#fff;color:#15182b;border:0;width:auto}
+.card .chk{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px}
+.score{font-size:clamp(56px,12vw,96px);line-height:1;font-family:Newsreader,Georgia,serif}
+.wl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.wl li{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.1);border-radius:10px;padding:6px 10px}
+.wl .spk{width:36px;height:36px}
+.panel{border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,24px);margin-bottom:18px}
+.panel h2{font-size:18px;margin:0 0 12px}
+.panel p,.panel li{font-size:15px}
+.panel ol{padding-left:1.3em;margin:8px 0}
+.grid3{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+.msg{font-size:14px;min-height:1.5em;margin-top:8px;color:var(--mut)}.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+details summary{cursor:pointer;color:var(--co);font-weight:500;min-height:32px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.tools input{flex:1 1 200px}.tools select{width:auto}
+.list{display:grid;border-top:1px solid var(--line)}
+.item{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.item .spk{color:var(--co);width:40px;height:40px}
+.item .w{font-size:22px;cursor:pointer;line-height:1.2;overflow-wrap:anywhere}
+.item .n{color:var(--mut);font-size:13px}
+.item .st{font-size:13px;color:var(--mut);white-space:nowrap;text-align:right}
+.item .st .x{color:var(--bad)}
+.item .acts{display:flex;gap:6px}.item .acts .btn{min-height:40px;padding:0 12px;font-size:14px}
+.empty{color:var(--mut);text-align:center;padding:28px 10px}
+.status{font-size:13px;color:var(--mut)}.status.err{color:var(--bad)}
+code{background:var(--soft);padding:1px 5px;border-radius:5px;font-size:.92em;overflow-wrap:anywhere}
+@media(max-width:640px){
+ .grid3{grid-template-columns:1fr}.modes{grid-template-columns:1fr}.choices{grid-template-columns:1fr}
+ .item{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"s w st" "s z z" "a a a"}
+ .item .spk{grid-area:s}.item .wcell{grid-area:w}.item .zcell{grid-area:z}.item .st{grid-area:st}.item .acts{grid-area:a;justify-content:flex-end}
+ .tabs{margin-left:0;width:100%}.tabs button{flex:1}
+}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1><span>單字本</span></h1>
+    <div class="sub"><span id="count">0 個單字</span> · <span id="status" class="status">讀取中…</span></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-quiz" aria-selected="true" data-act="tab" data-v="quiz">測驗</button>
+    <button role="tab" id="tab-lib" aria-selected="false" data-act="tab" data-v="lib">單字庫</button>
+    <button role="tab" id="tab-sync" aria-selected="false" data-act="tab" data-v="sync">同步</button>
+  </div>
+</header>
+
+<main>
+<section id="quiz"></section>
+
+<section id="lib" class="hidden">
+  <div class="panel">
+    <h2 id="formTitle">新增單字</h2>
+    <form id="addForm" class="grid3" autocomplete="off">
+      <div><label class="f" for="fEn">英文</label><input type="text" id="fEn" class="en" placeholder="例如 abandon" autocapitalize="off" spellcheck="false"></div>
+      <div><label class="f" for="fZh">中文意思</label><input type="text" id="fZh" placeholder="例如 放棄；拋棄"></div>
+      <div><label class="f" for="fNote">備註（詞性、例句，可空白）</label><input type="text" id="fNote" placeholder="v."></div>
+      <div class="row"><button class="btn pri" id="fSubmit" type="submit">新增</button><button class="btn hidden" id="fCancel" type="button" data-act="cancelEdit">取消</button></div>
+    </form>
+    <div id="formMsg" class="msg"></div>
+    <details>
+      <summary>一次貼上很多個</summary>
+      <p style="color:var(--mut);font-size:14px;margin:6px 0">一行一個：<code>英文, 中文</code>，也可以用 Tab 或 = 分隔，第三欄是備註。例：<code>brief, 簡短的, adj.</code></p>
+      <textarea id="bulk" placeholder="curious, 好奇的&#10;deadline, 截止期限, n."></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn pri" type="button" data-act="bulk">匯入</button><span id="bulkMsg" class="msg" style="margin:0"></span></div>
+    </details>
+  </div>
+  <div class="tools">
+    <input type="search" id="q" placeholder="搜尋英文或中文" aria-label="搜尋">
+    <select id="sort" aria-label="排序"><option value="new">最新加入</option><option value="az">A → Z</option><option value="wrong">最常答錯</option></select>
+    <button class="btn" type="button" data-act="copy">複製全部</button>
+  </div>
+  <div id="list" class="list"></div>
+</section>
+
+<section id="sync" class="hidden">
+  <div class="panel">
+    <h2>存到 GitHub</h2>
+    <p>單字存在 repo 的 <code>words.json</code>，每次存檔是一個 commit。<span id="syncInfo"></span></p>
+    <div class="row" style="align-items:end">
+      <div style="flex:1 1 220px"><label class="f" for="sRepo">Repo（帳號/名稱）</label><input type="text" id="sRepo" placeholder="帳號/vocab" autocapitalize="off" spellcheck="false"></div>
+      <div style="flex:2 1 280px"><label class="f" for="sToken">GitHub token（只存在這台裝置）</label><input type="password" id="sToken" placeholder="github_pat_…" autocapitalize="off" spellcheck="false" autocomplete="off"></div>
+      <button class="btn pri" data-act="saveSync">儲存並同步</button>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn" data-act="syncNow">立即同步</button><button class="btn danger" data-act="clearToken">從這台裝置移除 token</button></div>
+    <div id="syncMsg" class="msg"></div>
+  </div>
+  <div class="panel">
+    <h2>怎麼拿 token</h2>
+    <ol>
+      <li>打開 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>（Fine-grained token）。</li>
+      <li>Repository access 選 <b>Only select repositories</b>，只勾這個單字本的 repo。</li>
+      <li>Permissions → Repository permissions → <b>Contents</b> 設成 <b>Read and write</b>，其他都不用開。</li>
+      <li>產生後複製 <code>github_pat_</code> 開頭那串，貼到上面。每台裝置（包含手機主畫面開的 app）各貼一次。</li>
+    </ol>
+    <p style="color:var(--mut)">沒有 token 也能看單字和測驗，但改動只會留在這台裝置，等貼上 token 後才會上傳。手機遺失時，到 GitHub 的 token 頁面把它刪掉即可。</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+{
+/* ===== 設定：留空時，在 GitHub Pages 上會自動從網址判斷「帳號/repo」 ===== */
+const CFG={repo:'',path:'words.json'};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const LS_DATA='vocab-gh-data-v1',LS_TOKEN='vocab-gh-token',LS_REPO='vocab-gh-repo',LSP='vocab-prefs-v1';
+const SAMPLE=[['abandon','放棄；拋棄','v.'],['brief','簡短的','adj.'],['curious','好奇的','adj.'],['deadline','截止期限','n.'],['efficient','有效率的','adj.'],['frequent','頻繁的','adj.'],['gradually','逐漸地','adv.'],['highlight','強調；重點','v. / n.']];
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+
+/* ---------- 資料狀態 ---------- */
+// words: [{id,en,zh,note,created,upd,right,wrong,last}]；deleted: {id: 刪除時間}，讓別台裝置知道這個字被刪了
+let words=[],deleted={},sha=null,ver=0;
+let token=ls.get(LS_TOKEN,'');
+let repo=ls.get(LS_REPO,'')||CFG.repo||autoRepo();
+function autoRepo(){
+  if(!location.hostname.endsWith('.github.io'))return '';
+  const owner=location.hostname.split('.')[0];
+  const seg=location.pathname.split('/').filter(Boolean)[0];
+  return owner+'/'+(seg||location.hostname);
+}
+let prefs={mode:'zh2en',count:'10',src:'all',auto:true,slow:false};
+try{Object.assign(prefs,JSON.parse(ls.get(LSP,'{}')))}catch{}
+const savePrefs=()=>ls.set(LSP,JSON.stringify(prefs));
+const byId=id=>words.find(w=>w.id===id);
+const newId=()=>'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const norm=s=>String(s||'').toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g,' ').replace(/[.!?。]+$/,'').trim();
+const alts=w=>String(w.en).split(/[\/;,]/).map(norm).filter(Boolean);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function clean(x){return {id:String(x.id||''),en:String(x.en||''),zh:String(x.zh||''),note:String(x.note||''),created:+x.created||0,upd:+x.upd||0,right:+x.right||0,wrong:+x.wrong||0,last:+x.last||0}}
+function saveCache(){ls.set(LS_DATA,JSON.stringify({repo,words,deleted,sha}))}
+function loadCache(){try{const d=JSON.parse(ls.get(LS_DATA,'{}'));if(d.repo&&d.repo!==repo)return;words=(d.words||[]).map(clean).filter(w=>w.id&&w.en);deleted=d.deleted||{};sha=d.sha||null}catch{}}
+
+/* ---------- words.json 格式：一行一個單字，git diff 好讀 ---------- */
+function serialize(ws,del){
+  const a=ws.map(clean).sort((x,y)=>(x.created-y.created)||(x.id<y.id?-1:x.id>y.id?1:0));
+  const d=Object.keys(del).sort().map(k=>'    '+JSON.stringify(k)+': '+(+del[k]||0));
+  return '{\n  "version": 1,\n  "words": [\n'+a.map(w=>'    '+JSON.stringify(w)).join(',\n')+(a.length?'\n':'')+'  ],\n  "deleted": {'+(d.length?'\n'+d.join(',\n')+'\n  ':'')+'}\n}\n';
+}
+// 合併：同一個 id 取 upd 比較新的；刪除時間比修改時間新就算刪除
+function merge(la,ld,ra,rd){
+  const del={...rd};for(const k in ld)del[k]=Math.max(+ld[k]||0,+del[k]||0);
+  const m=new Map();
+  for(const w of ra)m.set(w.id,w);
+  for(const w of la){const r=m.get(w.id);if(!r||w.upd>=r.upd)m.set(w.id,w)}
+  return {words:[...m.values()].filter(w=>!(del[w.id]>=w.upd)),deleted:del};
+}
+
+/* ---------- GitHub Contents API ---------- */
+const b64enc=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=0x8000)o+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(o)};
+const b64dec=s=>new TextDecoder().decode(Uint8Array.from(atob(String(s).replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const apiUrl=()=>`https://api.github.com/repos/${repo}/contents/${CFG.path}`;
+function hdrs(){const h={'Accept':'application/vnd.github+json'};if(token)h.Authorization='Bearer '+token;return h}
+async function pull(){
+  const r=await fetch(apiUrl(),{headers:hdrs(),cache:'no-store'});
+  if(r.status===404)return {words:[],deleted:{},sha:null,text:null};
+  if(!r.ok)throw {status:r.status};
+  const j=await r.json();const text=b64dec(j.content||'');
+  let d={};try{d=JSON.parse(text)}catch{throw {status:'bad-json'}}
+  return {words:(d.words||[]).map(clean).filter(w=>w.id&&w.en),deleted:d.deleted||{},sha:j.sha,text};
+}
+async function put(text,curSha,n){
+  const body={message:`更新單字（共 ${n} 個）`,content:b64enc(text)};if(curSha)body.sha=curSha;
+  const r=await fetch(apiUrl(),{method:'PUT',headers:{...hdrs(),'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(r.ok){const j=await r.json();return {ok:true,sha:j.content&&j.content.sha}}
+  return {ok:false,status:r.status};
+}
+let busy=false,again=false,timer=null,dirty=false;
+function changed(){ver++;dirty=true;saveCache();setStatus(token?'有變更，準備存到 GitHub…':'已存在這台裝置（還沒設定 token）');schedule()}
+function schedule(ms=1500){clearTimeout(timer);if(Q&&!Q.finished)return;/* 測驗中先不存，結束再一次存 */timer=setTimeout(sync,ms)}
+async function sync(){
+  if(!repo){setStatus('還沒設定 repo，請到「同步」頁',true);return}
+  if(busy){again=true;return}
+  busy=true;clearTimeout(timer);
+  try{
+    for(let tries=0;;tries++){
+      setStatus('同步中…');
+      const rem=await pull();
+      const v0=ver;
+      const m=merge(words,deleted,rem.words,rem.deleted);
+      words=m.words;deleted=m.deleted;sha=rem.sha;
+      const text=serialize(words,deleted);
+      if(rem.text===text||(rem.text===null&&!words.length&&!Object.keys(deleted).length)){dirty=ver!==v0;setStatus('已同步 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}));break}
+      if(!token){dirty=true;setStatus('有改動還沒上傳：到「同步」頁貼上 token',true);break}
+      const res=await put(text,sha,words.length);
+      if(res.ok){sha=res.sha;dirty=ver!==v0;if(dirty)again=true;setStatus('已存到 GitHub '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}));break}
+      if((res.status===409||res.status===422)&&tries<3)continue; // 別台裝置剛好也存了：重抓、合併、再存
+      throw res;
+    }
+  }catch(e){
+    const s=e&&e.status;
+    setStatus(s===401?'token 無效或過期，請到「同步」頁重新設定':s===403?'token 沒有這個 repo 的寫入權限（或超過次數限制）':s===404?'找不到 repo：'+repo:s==='bad-json'?'words.json 格式壞了，沒有覆蓋它':'同步失敗（'+(s||'網路')+'），改動先存在這台裝置',true);
+  }finally{busy=false;saveCache();render();if(again){again=false;setTimeout(sync,300)}}
+}
+function setStatus(t,err){const s=$('#status');s.textContent=t;s.className='status'+(err?' err':'')}
+
+/* ---------- 發音：瀏覽器內建英文語音 ---------- */
+let voice=null;
+function pickVoice(){
+  if(!('speechSynthesis' in window))return;
+  const vs=speechSynthesis.getVoices()||[];
+  voice=vs.find(v=>/^en[-_]US/i.test(v.lang)&&/Google|Samantha|Aria|Jenny|Natural/i.test(v.name))||vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;
+}
+if('speechSynthesis' in window){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch{}}
+function speak(text){
+  const t=String(text||'').split('/')[0].trim();if(!t)return;
+  if(!('speechSynthesis' in window)){setStatus('這個瀏覽器不支援發音',true);return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);
+  if(voice)u.voice=voice;u.lang=voice?voice.lang:'en-US';u.rate=prefs.slow?0.7:1;
+  speechSynthesis.speak(u);
+}
+
+/* ---------- 測驗 ---------- */
+let Q=null;
+function pool(){let p=words.slice();if(prefs.src==='wrong')p=p.filter(w=>w.wrong>0);return p}
+function pickIds(p,n){
+  // 加權抽題：答錯多、還沒考過的字比較容易被抽到
+  const items=p.map(w=>({id:w.id,k:Math.random()**(1/Math.max(.3,1+2*w.wrong-.5*w.right+(w.right+w.wrong===0?1:0)))}));
+  items.sort((a,b)=>b.k-a.k);return items.slice(0,n).map(x=>x.id);
+}
+function startQuiz(ids){
+  if(prefs.mode==='en2zh'&&words.length<4){alertCard('「英翻中」選擇題至少要 4 個單字');return}
+  if(!ids){const p=pool();if(!p.length){alertCard(prefs.src==='wrong'?'目前沒有答錯過的單字':'還沒有單字，先去單字庫新增');return}
+    ids=pickIds(p,prefs.count==='all'?p.length:Math.min(+prefs.count,p.length))}
+  Q={mode:prefs.mode,ids,i:0,right:0,wrongIds:[],done:false,finished:false};
+  showQuestion();
+}
+function alertCard(t){const m=$('#setupMsg');if(m)m.textContent=t}
+function endQuiz(){if(Q){Q.finished=true}if(dirty)schedule(200)}
+function header(){const n=Q.ids.length;return `<div class="meta"><span>第 ${Q.i+1} / ${n} 題 · 答對 ${Q.right}</span><button class="quit" data-act="setup">結束測驗</button></div><div class="bar"><i style="width:${Q.i/n*100}%"></i></div>`}
+function showQuestion(){
+  if(Q.i>=Q.ids.length){showResult();return}
+  const w=byId(Q.ids[Q.i]);if(!w){Q.ids.splice(Q.i,1);showQuestion();return}
+  Q.done=false;let body='';
+  if(Q.mode==='zh2en'){
+    body=`<div class="prompt"><div class="big zh">${esc(w.zh)}</div>${w.note?`<div class="note">${esc(w.note)}</div>`:''}</div>
+    <div class="row"><input type="text" id="ans" class="en" placeholder="輸入英文" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="btn hl" data-act="check">確認</button><button class="btn" data-act="giveup">不知道</button></div>`;
+  }else if(Q.mode==='listen'){
+    body=`<div class="prompt" style="align-items:center;text-align:center"><button class="spk huge" data-act="say" data-t="${esc(w.en)}" aria-label="再聽一次">${SPK}</button><div class="note">聽發音，拼出英文</div></div>
+    <div class="row"><input type="text" id="ans" class="en" placeholder="輸入你聽到的字" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="btn hl" data-act="check">確認</button><button class="btn" data-act="giveup">不知道</button></div>`;
+  }else{
+    const others=shuffle(words.filter(x=>x.id!==w.id&&x.zh!==w.zh)).slice(0,3);
+    Q.choices=shuffle([w,...others]).map(x=>({id:x.id,zh:x.zh}));
+    body=`<div class="prompt"><div class="row"><span class="big en">${esc(w.en)}</span><button class="spk" data-act="say" data-t="${esc(w.en)}" aria-label="發音">${SPK}</button></div>${w.note?`<div class="note">${esc(w.note)}</div>`:''}</div>
+    <div class="choices">${Q.choices.map((c,k)=>`<button data-act="pick" data-k="${k}"><b>${k+1}</b>${esc(c.zh)}</button>`).join('')}</div>`;
+  }
+  $('#quiz').innerHTML=`<div class="card">${header()}${body}<div id="fb"></div></div>`;
+  const a=$('#ans');if(a)a.focus();
+  if(Q.mode==='listen'||(Q.mode==='en2zh'&&prefs.auto))speak(w.en);
+}
+function answer(ok,picked){
+  if(Q.done)return;Q.done=true;
+  const w=byId(Q.ids[Q.i]);if(!w)return;
+  if(ok){Q.right++;w.right++}else{Q.wrongIds.push(w.id);w.wrong++}
+  w.last=w.upd=Date.now();changed();
+  if(Q.mode==='en2zh')document.querySelectorAll('.choices button').forEach((b,k)=>{b.disabled=true;if(Q.choices[k].id===w.id)b.classList.add('right');else if(k===picked)b.classList.add('wrong')});
+  const a=$('#ans');if(a)a.disabled=true;
+  document.querySelectorAll('[data-act=check],[data-act=giveup]').forEach(b=>b.remove());
+  const last=Q.i+1>=Q.ids.length;
+  $('#fb').innerHTML=`<div class="slip"><span class="v ${ok?'ok':'no'}">${ok?'✓ 答對':'✗ 答錯'}</span>
+    <span class="grow"><mark class="en">${esc(w.en)}</mark> <span>${esc(w.zh)}</span></span>
+    <button class="spk" data-act="say" data-t="${esc(w.en)}" aria-label="發音">${SPK}</button>
+    <button class="btn pri" id="next" data-act="next">${last?'看結果':'下一題 →'}</button></div>`;
+  $('#next').focus();
+  if(prefs.auto&&Q.mode!=='en2zh')speak(w.en);
+}
+function check(){const a=$('#ans');if(!a)return;const v=norm(a.value);if(!v){a.focus();return}answer(alts(byId(Q.ids[Q.i])).includes(v))}
+function showResult(){
+  const n=Q.ids.length,wr=Q.wrongIds.map(byId).filter(Boolean);
+  $('#quiz').innerHTML=`<div class="card"><div class="meta"><span>測驗結束</span><span>${n} 題</span></div>
+   <div class="prompt"><div class="score">${Q.right} / ${n}</div><div class="note">${Q.right===n?'全對！':`答錯 ${wr.length} 個，已記錄下來，之後會比較常出現`}</div></div>
+   ${wr.length?`<ul class="wl">${wr.map(w=>`<li><button class="spk" data-act="say" data-t="${esc(w.en)}" aria-label="發音">${SPK}</button><span class="en" style="font-size:20px">${esc(w.en)}</span><span style="opacity:.85">${esc(w.zh)}</span></li>`).join('')}</ul>`:''}
+   <div class="row">${wr.length?'<button class="btn hl" data-act="retryWrong">只重考答錯的</button>':''}<button class="btn" data-act="again">再來一輪</button><button class="btn" data-act="setup">換題型</button></div></div>`;
+  endQuiz();
+}
+function renderSetup(){
+  const nw=words.filter(w=>w.wrong>0).length;
+  const m=(v,t,s)=>`<label><input type="radio" name="mode" value="${v}" ${prefs.mode===v?'checked':''}><b>${t}</b><small>${s}</small></label>`;
+  $('#quiz').innerHTML=`<div class="card">
+   <div class="meta"><span>選擇題型</span><span>${words.length} 個單字 · 答錯過 ${nw} 個</span></div>
+   <div class="modes">${m('zh2en','中 → 英','看中文，打出英文')}${m('en2zh','英 → 中','看英文，四選一')}${m('listen','聽寫','聽發音，拼出英文')}</div>
+   <div class="row">
+     <label class="row" style="gap:6px">題數 <select id="sCount"><option value="10">10</option><option value="20">20</option><option value="all">全部</option></select></label>
+     <label class="row" style="gap:6px">範圍 <select id="sSrc"><option value="all">全部單字</option><option value="wrong">只考答錯過的</option></select></label>
+     <label class="chk"><input type="checkbox" id="sAuto" ${prefs.auto?'checked':''}> 自動念出答案</label>
+     <label class="chk"><input type="checkbox" id="sSlow" ${prefs.slow?'checked':''}> 慢速發音</label>
+   </div>
+   <div class="prompt" style="flex:0"><div id="setupMsg" class="note"></div></div>
+   <div class="row">${words.length?'<button class="btn hl" data-act="start" style="min-width:160px">開始測驗</button>':'<button class="btn hl" data-act="tab" data-v="lib">去新增單字</button><button class="btn" data-act="sample">加入 8 個範例單字</button>'}</div></div>`;
+  $('#sCount').value=prefs.count;$('#sSrc').value=prefs.src;
+}
+
+/* ---------- 單字庫 ---------- */
+let editId=null,armed=null;
+function renderList(){
+  const raw=$('#q').value.trim(),q=norm(raw),s=$('#sort').value;
+  let a=words.filter(w=>!q||norm(w.en).includes(q)||w.zh.includes(raw)||norm(w.note).includes(q));
+  a.sort(s==='az'?(x,y)=>norm(x.en).localeCompare(norm(y.en)):s==='wrong'?(x,y)=>(y.wrong-y.right*.5)-(x.wrong-x.right*.5):(x,y)=>y.created-x.created);
+  $('#list').innerHTML=a.length?a.map(w=>`<div class="item">
+    <button class="spk" data-act="say" data-t="${esc(w.en)}" aria-label="念 ${esc(w.en)}">${SPK}</button>
+    <div class="wcell"><div class="w en" data-act="say" data-t="${esc(w.en)}">${esc(w.en)}</div>${w.note?`<div class="n">${esc(w.note)}</div>`:''}</div>
+    <div class="zcell">${esc(w.zh)}</div>
+    <div class="st">✓ ${w.right} · <span class="x">✗ ${w.wrong}</span></div>
+    <div class="acts"><button class="btn" data-act="edit" data-id="${esc(w.id)}">編輯</button><button class="btn danger ${armed===w.id?'armed':''}" data-act="del" data-id="${esc(w.id)}">${armed===w.id?'確定刪除？':'刪除'}</button></div>
+  </div>`).join(''):`<div class="empty">${words.length?'找不到符合的單字':'還沒有單字。在上面輸入英文和中文就能新增。'}</div>`;
+}
+function render(){$('#count').textContent=words.length+' 個單字';renderList();if(!Q)renderSetup()}
+function setMsg(id,t,cls){const m=$(id);m.textContent=t;m.className='msg'+(cls?' '+cls:'')}
+function addWord(en,zh,note){
+  en=String(en||'').trim().replace(/\s+/g,' ');zh=String(zh||'').trim();note=String(note||'').trim();
+  if(!en||!zh)return 'empty';
+  if(words.find(w=>norm(w.en)===norm(en)))return 'dup';
+  const t=Date.now();const w={id:newId(),en,zh,note,created:t,upd:t,right:0,wrong:0,last:0};
+  words.push(w);return w;
+}
+$('#addForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const en=$('#fEn').value,zh=$('#fZh').value,note=$('#fNote').value;
+  if(!en.trim()||!zh.trim()){setMsg('#formMsg','英文和中文都要填','err');return}
+  if(editId){
+    if(words.find(x=>x.id!==editId&&norm(x.en)===norm(en))){setMsg('#formMsg','已經有「'+en.trim()+'」了','err');return}
+    const w=byId(editId);if(w){w.en=en.trim();w.zh=zh.trim();w.note=note.trim();w.upd=Date.now();changed()}
+    cancelEdit();setMsg('#formMsg','已儲存修改','ok');render();return;
+  }
+  const r=addWord(en,zh,note);
+  if(r==='dup'){setMsg('#formMsg','已經有「'+en.trim()+'」了','err');return}
+  changed();setMsg('#formMsg','已新增：'+r.en+' — '+r.zh,'ok');
+  $('#fEn').value=$('#fZh').value=$('#fNote').value='';$('#fEn').focus();render();
+});
+function cancelEdit(){editId=null;$('#formTitle').textContent='新增單字';$('#fSubmit').textContent='新增';$('#fCancel').classList.add('hidden');$('#fEn').value=$('#fZh').value=$('#fNote').value=''}
+function bulkImport(){
+  const lines=$('#bulk').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  let ok=0,dup=0,bad=0;
+  for(const l of lines){
+    const p=l.split(/\t|\s*[,，=]\s*|\s+-\s+/);
+    if(p.length<2){bad++;continue}
+    const r=addWord(p[0],p[1],p.slice(2).join(', '));
+    if(r==='dup')dup++;else if(r==='empty')bad++;else ok++;
+  }
+  if(ok)changed();render();
+  setMsg('#bulkMsg',`新增 ${ok} 個`+(dup?`，${dup} 個已存在略過`:'')+(bad?`，${bad} 行格式看不懂`:''),ok?'ok':'err');
+  if(ok)$('#bulk').value='';
+}
+function removeWord(id){words=words.filter(w=>w.id!==id);deleted[id]=Date.now();changed();render()}
+
+/* ---------- 同步設定頁 ---------- */
+function renderSync(){
+  $('#sRepo').value=repo;$('#sToken').value='';
+  $('#sToken').placeholder=token?'已設定（要更換就貼上新的）':'github_pat_…';
+  $('#syncInfo').textContent=repo?` 目前的 repo：${repo}。`:' 還沒設定 repo。';
+}
+function saveSync(){
+  const r=$('#sRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/+$/,'');
+  if(!/^[\w.-]+\/[\w.-]+$/.test(r)){setMsg('#syncMsg','Repo 格式要像「帳號/vocab」','err');return}
+  const t=$('#sToken').value.trim();
+  if(r!==repo){repo=r;ls.set(LS_REPO,r);sha=null}
+  if(t){token=t;ls.set(LS_TOKEN,t)}
+  renderSync();setMsg('#syncMsg','已儲存，正在同步…','ok');
+  sync().then(()=>{const s=$('#status');setMsg('#syncMsg',s.textContent,s.classList.contains('err')?'err':'ok')});
+}
+
+/* ---------- 事件 ---------- */
+function tab(v){
+  for(const k of ['quiz','lib','sync']){$('#tab-'+k).setAttribute('aria-selected',v===k);$('#'+k).classList.toggle('hidden',v!==k)}
+  if(v==='quiz'&&(!Q||Q.finished)){Q=null;renderSetup()}
+  if(v==='lib'){renderList();$('#fEn').focus()}
+  if(v==='sync')renderSync();
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const act=t.dataset.act;
+  if(act!=='del'&&armed){armed=null;renderList()}
+  switch(act){
+    case 'tab':tab(t.dataset.v);break;
+    case 'say':speak(t.dataset.t);break;
+    case 'start':startQuiz();break;
+    case 'check':check();break;
+    case 'giveup':answer(false);break;
+    case 'pick':{const k=+t.dataset.k;answer(Q.choices[k].id===Q.ids[Q.i],k);break}
+    case 'next':Q.i++;showQuestion();break;
+    case 'retryWrong':startQuiz(shuffle(Q.wrongIds.slice()));break;
+    case 'again':startQuiz();break;
+    case 'setup':endQuiz();Q=null;renderSetup();break;
+    case 'sample':{let n=0;for(const s of SAMPLE)if(typeof addWord(...s)==='object')n++;if(n)changed();render();break}
+    case 'bulk':bulkImport();break;
+    case 'cancelEdit':cancelEdit();setMsg('#formMsg','');break;
+    case 'edit':{const w=byId(t.dataset.id);if(!w)break;editId=w.id;$('#fEn').value=w.en;$('#fZh').value=w.zh;$('#fNote').value=w.note;
+      $('#formTitle').textContent='編輯單字';$('#fSubmit').textContent='儲存修改';$('#fCancel').classList.remove('hidden');setMsg('#formMsg','');window.scrollTo({top:0,behavior:'smooth'});$('#fEn').focus();break}
+    case 'del':{const id=t.dataset.id;if(armed===id){armed=null;if(editId===id)cancelEdit();removeWord(id)}else{armed=id;renderList()}break}
+    case 'copy':{const txt=words.map(w=>[w.en,w.zh,w.note].filter(Boolean).join(', ')).join('\n');
+      navigator.clipboard.writeText(txt).then(()=>{t.textContent='已複製 ✓';setTimeout(()=>t.textContent='複製全部',1500)},()=>{t.textContent='無法複製';setTimeout(()=>t.textContent='複製全部',1500)});break}
+    case 'saveSync':saveSync();break;
+    case 'syncNow':setMsg('#syncMsg','');sync();break;
+    case 'clearToken':token='';ls.del(LS_TOKEN);renderSync();setMsg('#syncMsg','已從這台裝置移除 token（GitHub 上的 token 還在，要作廢請到 GitHub 刪除）','ok');break;
+  }
+});
+document.addEventListener('change',e=>{
+  const id=e.target.id;
+  if(e.target.name==='mode'){prefs.mode=e.target.value;savePrefs()}
+  else if(id==='sCount'){prefs.count=e.target.value;savePrefs()}
+  else if(id==='sSrc'){prefs.src=e.target.value;savePrefs()}
+  else if(id==='sAuto'){prefs.auto=e.target.checked;savePrefs()}
+  else if(id==='sSlow'){prefs.slow=e.target.checked;savePrefs()}
+  else if(id==='sort')renderList();
+});
+$('#q').addEventListener('input',renderList);
+document.addEventListener('keydown',e=>{
+  if($('#quiz').classList.contains('hidden')||!Q||Q.finished)return;
+  if(e.key==='Enter'){
+    if(Q.done){e.preventDefault();$('#next')?.click()}
+    else if(e.target.id==='ans'){e.preventDefault();check()}
+  }else if(Q.mode==='en2zh'&&!Q.done&&/^[1-4]$/.test(e.key)){const b=document.querySelector(`[data-act=pick][data-k="${+e.key-1}"]`);if(b)b.click()}
+});
+// 切到背景（關 app、換分頁）時，有沒存的改動就趕快存
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty&&token)sync()});
+
+/* ---------- 啟動 ---------- */
+loadCache();render();
+if(repo)sync();else{setStatus('還沒設定 repo，請到「同步」頁',true)}
+}
+</script>
+</body>
+</html>
