@@ -38,7 +38,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 input[type=text],input[type=search],input[type=password],select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
 textarea{min-height:110px;resize:vertical}
-label.f{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.f{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
 .hidden{display:none!important}
 .card{background:var(--co);color:#fff;border-radius:20px;padding:clamp(20px,4vw,36px);min-height:380px;display:flex;flex-direction:column;gap:18px;position:relative;overflow:hidden;box-shadow:0 18px 40px -22px var(--co2)}
 .card::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.14),transparent 70%);pointer-events:none}
@@ -83,7 +83,14 @@ label.f{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
 .panel h2{font-size:18px;margin:0 0 12px}
 .panel p,.panel li{font-size:15px}
 .panel ol{padding-left:1.3em;margin:8px 0}
-.grid3{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+.form{display:grid;gap:14px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.g2b{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:15px}
+.chip b{font-family:Newsreader,Georgia,serif;font-size:17px;margin-right:4px}
+.chip small{color:var(--mut);font-size:13px}
+.chip[aria-pressed=true]{background:var(--co);border-color:var(--co);color:#fff}.chip[aria-pressed=true] small{color:rgba(255,255,255,.8)}
 .msg{font-size:14px;min-height:1.5em;margin-top:8px;color:var(--mut)}.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
 details summary{cursor:pointer;color:var(--co);font-weight:500;min-height:32px}
 .tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.tools input{flex:1 1 200px}.tools select{width:auto}
@@ -99,7 +106,7 @@ details summary{cursor:pointer;color:var(--co);font-weight:500;min-height:32px}
 .status{font-size:13px;color:var(--mut)}.status.err{color:var(--bad)}
 code{background:var(--soft);padding:1px 5px;border-radius:5px;font-size:.92em;overflow-wrap:anywhere}
 @media(max-width:640px){
- .grid3{grid-template-columns:1fr}.modes{grid-template-columns:1fr}.choices{grid-template-columns:1fr}
+ .g2,.g2b{grid-template-columns:1fr}.modes{grid-template-columns:1fr}.choices{grid-template-columns:1fr}
  .item{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"s w st" "s z z" "a a a"}
  .item .spk{grid-area:s}.item .wcell{grid-area:w}.item .zcell{grid-area:z}.item .st{grid-area:st}.item .acts{grid-area:a;justify-content:flex-end}
  .tabs{margin-left:0;width:100%}.tabs button{flex:1}
@@ -127,16 +134,21 @@ code{background:var(--soft);padding:1px 5px;border-radius:5px;font-size:.92em;ov
 <section id="lib" class="hidden">
   <div class="panel">
     <h2 id="formTitle">新增單字</h2>
-    <form id="addForm" class="grid3" autocomplete="off">
-      <div><label class="f" for="fEn">英文</label><input type="text" id="fEn" class="en" placeholder="例如 abandon" autocapitalize="off" spellcheck="false"></div>
-      <div><label class="f" for="fZh">中文意思</label><input type="text" id="fZh" placeholder="例如 放棄；拋棄"></div>
-      <div><label class="f" for="fNote">備註（詞性、例句，可空白）</label><input type="text" id="fNote" placeholder="v."></div>
-      <div class="row"><button class="btn pri" id="fSubmit" type="submit">新增</button><button class="btn hidden" id="fCancel" type="button" data-act="cancelEdit">取消</button></div>
+    <form id="addForm" class="form" autocomplete="off">
+      <div class="g2">
+        <div><label class="f" for="fEn">英文</label><input type="text" id="fEn" class="en" placeholder="例如 abandon" autocapitalize="off" spellcheck="false"></div>
+        <div><label class="f" for="fZh">中文意思</label><input type="text" id="fZh" placeholder="例如 放棄；拋棄"></div>
+      </div>
+      <div><span class="f" id="posLabel">詞性（點選，可複選，也可不選）</span><div class="chips" id="posChips" role="group" aria-labelledby="posLabel"></div></div>
+      <div class="g2b">
+        <div><label class="f" for="fNote">例句或補充（可空白）</label><input type="text" id="fNote" placeholder="例如 Don't abandon your dreams."></div>
+        <div class="row"><button class="btn pri" id="fSubmit" type="submit">新增</button><button class="btn hidden" id="fCancel" type="button" data-act="cancelEdit">取消</button></div>
+      </div>
     </form>
     <div id="formMsg" class="msg"></div>
     <details>
       <summary>一次貼上很多個</summary>
-      <p style="color:var(--mut);font-size:14px;margin:6px 0">一行一個：<code>英文, 中文</code>，也可以用 Tab 或 = 分隔，第三欄是備註。例：<code>brief, 簡短的, adj.</code></p>
+      <p style="color:var(--mut);font-size:14px;margin:6px 0">一行一個：<code>英文, 中文</code>，也可以用 Tab 或 = 分隔，第三欄可以填詞性，後面再接例句。例：<code>brief, 簡短的, adj.</code></p>
       <textarea id="bulk" placeholder="curious, 好奇的&#10;deadline, 截止期限, n."></textarea>
       <div class="row" style="margin-top:10px"><button class="btn pri" type="button" data-act="bulk">匯入</button><span id="bulkMsg" class="msg" style="margin:0"></span></div>
     </details>
@@ -206,7 +218,19 @@ const newId=()=>'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,7
 const norm=s=>String(s||'').toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g,' ').replace(/[.!?。]+$/,'').trim();
 const alts=w=>String(w.en).split(/[\/;,]/).map(norm).filter(Boolean);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function clean(x){return {id:String(x.id||''),en:String(x.en||''),zh:String(x.zh||''),note:String(x.note||''),created:+x.created||0,upd:+x.upd||0,right:+x.right||0,wrong:+x.wrong||0,last:+x.last||0}}
+/* 詞性：用按鈕點選，存成字串，例如 "v. / n." */
+const POS=[['n.','名詞'],['v.','動詞'],['adj.','形容詞'],['adv.','副詞'],['prep.','介系詞'],['conj.','連接詞'],['pron.','代名詞'],['phr.','片語']];
+const POSSET=new Set(POS.map(p=>p[0]));
+let posSel=new Set();
+// 把 "v. / n."、"adj" 這類文字拆成詞性；只要有一段不是詞性就回傳 null（代表它是例句，不是詞性）
+function splitPos(s){
+  const t=String(s||'').split(/[\/,，、;；\s]+/).filter(Boolean).map(x=>x.toLowerCase().replace(/\.?$/,'.'));
+  return t.length&&t.every(x=>POSSET.has(x))?t:null;
+}
+const joinPos=set=>POS.map(p=>p[0]).filter(p=>set.has(p)).join(' / ');
+const meta=w=>[w.pos,w.note].filter(Boolean).join(' · ');   // 題目和列表上顯示的那行小字
+function renderChips(){$('#posChips').innerHTML=POS.map(([p,z])=>`<button type="button" class="chip" data-act="pos" data-v="${p}" aria-pressed="${posSel.has(p)}"><b>${p}</b><small>${z}</small></button>`).join('')}
+function clean(x){return {id:String(x.id||''),en:String(x.en||''),zh:String(x.zh||''),pos:String(x.pos||''),note:String(x.note||''),created:+x.created||0,upd:+x.upd||0,right:+x.right||0,wrong:+x.wrong||0,last:+x.last||0}}
 function saveCache(){ls.set(LS_DATA,JSON.stringify({repo,words,deleted,sha}))}
 function loadCache(){try{const d=JSON.parse(ls.get(LS_DATA,'{}'));if(d.repo&&d.repo!==repo)return;words=(d.words||[]).map(clean).filter(w=>w.id&&w.en);deleted=d.deleted||{};sha=d.sha||null}catch{}}
 
@@ -313,7 +337,7 @@ function showQuestion(){
   const w=byId(Q.ids[Q.i]);if(!w){Q.ids.splice(Q.i,1);showQuestion();return}
   Q.done=false;let body='';
   if(Q.mode==='zh2en'){
-    body=`<div class="prompt"><div class="big zh">${esc(w.zh)}</div>${w.note?`<div class="note">${esc(w.note)}</div>`:''}</div>
+    body=`<div class="prompt"><div class="big zh">${esc(w.zh)}</div>${w.pos?`<div class="note">${esc(w.pos)}</div>`:''}</div>
     <div class="row"><input type="text" id="ans" class="en" placeholder="輸入英文" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="btn hl" data-act="check">確認</button><button class="btn" data-act="giveup">不知道</button></div>`;
   }else if(Q.mode==='listen'){
     body=`<div class="prompt" style="align-items:center;text-align:center"><button class="spk huge" data-act="say" data-t="${esc(w.en)}" aria-label="再聽一次">${SPK}</button><div class="note">聽發音，拼出英文</div></div>
@@ -321,7 +345,7 @@ function showQuestion(){
   }else{
     const others=shuffle(words.filter(x=>x.id!==w.id&&x.zh!==w.zh)).slice(0,3);
     Q.choices=shuffle([w,...others]).map(x=>({id:x.id,zh:x.zh}));
-    body=`<div class="prompt"><div class="row"><span class="big en">${esc(w.en)}</span><button class="spk" data-act="say" data-t="${esc(w.en)}" aria-label="發音">${SPK}</button></div>${w.note?`<div class="note">${esc(w.note)}</div>`:''}</div>
+    body=`<div class="prompt"><div class="row"><span class="big en">${esc(w.en)}</span><button class="spk" data-act="say" data-t="${esc(w.en)}" aria-label="發音">${SPK}</button></div>${meta(w)?`<div class="note">${esc(meta(w))}</div>`:''}</div>
     <div class="choices">${Q.choices.map((c,k)=>`<button data-act="pick" data-k="${k}"><b>${k+1}</b>${esc(c.zh)}</button>`).join('')}</div>`;
   }
   $('#quiz').innerHTML=`<div class="card">${header()}${body}<div id="fb"></div></div>`;
@@ -338,7 +362,7 @@ function answer(ok,picked){
   document.querySelectorAll('[data-act=check],[data-act=giveup]').forEach(b=>b.remove());
   const last=Q.i+1>=Q.ids.length;
   $('#fb').innerHTML=`<div class="slip"><span class="v ${ok?'ok':'no'}">${ok?'✓ 答對':'✗ 答錯'}</span>
-    <span class="grow"><mark class="en">${esc(w.en)}</mark> <span>${esc(w.zh)}</span></span>
+    <span class="grow"><mark class="en">${esc(w.en)}</mark> <span>${esc(w.zh)}</span>${w.note?`<br><small class="en" style="font-size:15px;color:#5b6075">${esc(w.note)}</small>`:''}</span>
     <button class="spk" data-act="say" data-t="${esc(w.en)}" aria-label="發音">${SPK}</button>
     <button class="btn pri" id="next" data-act="next">${last?'看結果':'下一題 →'}</button></div>`;
   $('#next').focus();
@@ -374,11 +398,11 @@ function renderSetup(){
 let editId=null,armed=null;
 function renderList(){
   const raw=$('#q').value.trim(),q=norm(raw),s=$('#sort').value;
-  let a=words.filter(w=>!q||norm(w.en).includes(q)||w.zh.includes(raw)||norm(w.note).includes(q));
+  let a=words.filter(w=>!q||norm(w.en).includes(q)||w.zh.includes(raw)||norm(w.note).includes(q)||w.pos.includes(q));
   a.sort(s==='az'?(x,y)=>norm(x.en).localeCompare(norm(y.en)):s==='wrong'?(x,y)=>(y.wrong-y.right*.5)-(x.wrong-x.right*.5):(x,y)=>y.created-x.created);
   $('#list').innerHTML=a.length?a.map(w=>`<div class="item">
     <button class="spk" data-act="say" data-t="${esc(w.en)}" aria-label="念 ${esc(w.en)}">${SPK}</button>
-    <div class="wcell"><div class="w en" data-act="say" data-t="${esc(w.en)}">${esc(w.en)}</div>${w.note?`<div class="n">${esc(w.note)}</div>`:''}</div>
+    <div class="wcell"><div class="w en" data-act="say" data-t="${esc(w.en)}">${esc(w.en)}</div>${meta(w)?`<div class="n">${esc(meta(w))}</div>`:''}</div>
     <div class="zcell">${esc(w.zh)}</div>
     <div class="st">✓ ${w.right} · <span class="x">✗ ${w.wrong}</span></div>
     <div class="acts"><button class="btn" data-act="edit" data-id="${esc(w.id)}">編輯</button><button class="btn danger ${armed===w.id?'armed':''}" data-act="del" data-id="${esc(w.id)}">${armed===w.id?'確定刪除？':'刪除'}</button></div>
@@ -386,11 +410,11 @@ function renderList(){
 }
 function render(){$('#count').textContent=words.length+' 個單字';renderList();if(!Q)renderSetup()}
 function setMsg(id,t,cls){const m=$(id);m.textContent=t;m.className='msg'+(cls?' '+cls:'')}
-function addWord(en,zh,note){
-  en=String(en||'').trim().replace(/\s+/g,' ');zh=String(zh||'').trim();note=String(note||'').trim();
+function addWord(en,zh,note,pos){
+  en=String(en||'').trim().replace(/\s+/g,' ');zh=String(zh||'').trim();note=String(note||'').trim();pos=String(pos||'');
   if(!en||!zh)return 'empty';
   if(words.find(w=>norm(w.en)===norm(en)))return 'dup';
-  const t=Date.now();const w={id:newId(),en,zh,note,created:t,upd:t,right:0,wrong:0,last:0};
+  const t=Date.now();const w={id:newId(),en,zh,pos,note,created:t,upd:t,right:0,wrong:0,last:0};
   words.push(w);return w;
 }
 $('#addForm').addEventListener('submit',e=>{
@@ -399,22 +423,23 @@ $('#addForm').addEventListener('submit',e=>{
   if(!en.trim()||!zh.trim()){setMsg('#formMsg','英文和中文都要填','err');return}
   if(editId){
     if(words.find(x=>x.id!==editId&&norm(x.en)===norm(en))){setMsg('#formMsg','已經有「'+en.trim()+'」了','err');return}
-    const w=byId(editId);if(w){w.en=en.trim();w.zh=zh.trim();w.note=note.trim();w.upd=Date.now();changed()}
+    const w=byId(editId);if(w){w.en=en.trim();w.zh=zh.trim();w.pos=joinPos(posSel);w.note=note.trim();w.upd=Date.now();changed()}
     cancelEdit();setMsg('#formMsg','已儲存修改','ok');render();return;
   }
-  const r=addWord(en,zh,note);
+  const r=addWord(en,zh,note,joinPos(posSel));
   if(r==='dup'){setMsg('#formMsg','已經有「'+en.trim()+'」了','err');return}
   changed();setMsg('#formMsg','已新增：'+r.en+' — '+r.zh,'ok');
-  $('#fEn').value=$('#fZh').value=$('#fNote').value='';$('#fEn').focus();render();
+  $('#fEn').value=$('#fZh').value=$('#fNote').value='';posSel.clear();renderChips();$('#fEn').focus();render();
 });
-function cancelEdit(){editId=null;$('#formTitle').textContent='新增單字';$('#fSubmit').textContent='新增';$('#fCancel').classList.add('hidden');$('#fEn').value=$('#fZh').value=$('#fNote').value=''}
+function cancelEdit(){editId=null;$('#formTitle').textContent='新增單字';$('#fSubmit').textContent='新增';$('#fCancel').classList.add('hidden');$('#fEn').value=$('#fZh').value=$('#fNote').value='';posSel.clear();renderChips()}
 function bulkImport(){
   const lines=$('#bulk').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
   let ok=0,dup=0,bad=0;
   for(const l of lines){
     const p=l.split(/\t|\s*[,，=]\s*|\s+-\s+/);
     if(p.length<2){bad++;continue}
-    const r=addWord(p[0],p[1],p.slice(2).join(', '));
+    const rest=p.slice(2),ps=rest.length?splitPos(rest[0]):null;
+    const r=addWord(p[0],p[1],(ps?rest.slice(1):rest).join(', '),ps?joinPos(new Set(ps)):'');
     if(r==='dup')dup++;else if(r==='empty')bad++;else ok++;
   }
   if(ok)changed();render();
@@ -452,6 +477,7 @@ document.addEventListener('click',e=>{
   if(act!=='del'&&armed){armed=null;renderList()}
   switch(act){
     case 'tab':tab(t.dataset.v);break;
+    case 'pos':{const v=t.dataset.v;posSel.has(v)?posSel.delete(v):posSel.add(v);t.setAttribute('aria-pressed',posSel.has(v));break}
     case 'say':speak(t.dataset.t);break;
     case 'start':startQuiz();break;
     case 'check':check();break;
@@ -461,13 +487,14 @@ document.addEventListener('click',e=>{
     case 'retryWrong':startQuiz(shuffle(Q.wrongIds.slice()));break;
     case 'again':startQuiz();break;
     case 'setup':endQuiz();Q=null;renderSetup();break;
-    case 'sample':{let n=0;for(const s of SAMPLE)if(typeof addWord(...s)==='object')n++;if(n)changed();render();break}
+    case 'sample':{let n=0;for(const [e,z,ps] of SAMPLE)if(typeof addWord(e,z,'',ps)==='object')n++;if(n)changed();render();break}
     case 'bulk':bulkImport();break;
     case 'cancelEdit':cancelEdit();setMsg('#formMsg','');break;
-    case 'edit':{const w=byId(t.dataset.id);if(!w)break;editId=w.id;$('#fEn').value=w.en;$('#fZh').value=w.zh;$('#fNote').value=w.note;
+    case 'edit':{const w=byId(t.dataset.id);if(!w)break;editId=w.id;$('#fEn').value=w.en;$('#fZh').value=w.zh;
+      {const old=!w.pos&&splitPos(w.note);posSel=new Set(old||splitPos(w.pos)||[]);$('#fNote').value=old?'':w.note;renderChips()}
       $('#formTitle').textContent='編輯單字';$('#fSubmit').textContent='儲存修改';$('#fCancel').classList.remove('hidden');setMsg('#formMsg','');window.scrollTo({top:0,behavior:'smooth'});$('#fEn').focus();break}
     case 'del':{const id=t.dataset.id;if(armed===id){armed=null;if(editId===id)cancelEdit();removeWord(id)}else{armed=id;renderList()}break}
-    case 'copy':{const txt=words.map(w=>[w.en,w.zh,w.note].filter(Boolean).join(', ')).join('\n');
+    case 'copy':{const txt=words.map(w=>[w.en,w.zh,w.pos,w.note].filter(Boolean).join(', ')).join('\n');
       navigator.clipboard.writeText(txt).then(()=>{t.textContent='已複製 ✓';setTimeout(()=>t.textContent='複製全部',1500)},()=>{t.textContent='無法複製';setTimeout(()=>t.textContent='複製全部',1500)});break}
     case 'saveSync':saveSync();break;
     case 'syncNow':setMsg('#syncMsg','');sync();break;
@@ -495,7 +522,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty&&token)sync()});
 
 /* ---------- 啟動 ---------- */
-loadCache();render();
+loadCache();renderChips();render();
 if(repo)sync();else{setStatus('還沒設定 repo，請到「同步」頁',true)}
 }
 </script>
