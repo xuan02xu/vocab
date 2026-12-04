@@ -4,7 +4,7 @@
     {"id":"wmx72go3g1xsky","en":"resume","zh":"履歷表","pos":"","note":"n","created":1796272827388,"upd":1796272827388,"right":0,"wrong":0,"last":0},
     {"id":"wmx72vdxmea0qs","en":"opening","zh":"空缺，職缺；開張；開始","pos":"","note":"n","created":1796273514058,"upd":1796273514058,"right":0,"wrong":0,"last":0},
     {"id":"wmx8i284zkx368","en":"applicant","zh":"申請者：應徵者","pos":"n.","note":"","created":1796359493555,"upd":1796359493555,"right":0,"wrong":0,"last":0},
-    {"id":"wmx8ihvlwzk5j0","en":"requirement","zh":"要求","pos":"n.","note":"","created":1796360223812,"upd":1796360223812,"right":0,"wrong":0,"last":0}
+    {"id":"wmx8ihvlwzk5j0","en":"requirement","zh":"必要條件","pos":"n.","note":"","created":1796360223812,"upd":1796360240875,"right":0,"wrong":0,"last":0}
   ],
   "deleted": {}
 }
