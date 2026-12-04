@@ -5,7 +5,7 @@
     {"id":"wmx72vdxmea0qs","en":"opening","zh":"空缺，職缺；開張；開始","pos":"","note":"n","created":1796273514058,"upd":1796273514058,"right":0,"wrong":0,"last":0},
     {"id":"wmx8i284zkx368","en":"applicant","zh":"申請者：應徵者","pos":"n.","note":"","created":1796359493555,"upd":1796359493555,"right":0,"wrong":0,"last":0},
     {"id":"wmx8ihvlwzk5j0","en":"requirement","zh":"必要條件","pos":"n.","note":"","created":1796360223812,"upd":1796360240875,"right":0,"wrong":0,"last":0},
-    {"id":"wmx8ijcad9x85t","en":"meet 滿足","zh":"符合","pos":"","note":"","created":1796360292085,"upd":1796360292085,"right":0,"wrong":0,"last":0}
+    {"id":"wmx8ijcad9x85t","en":"meet","zh":"滿足，符合","pos":"v.","note":"","created":1796360292085,"upd":1796360321847,"right":0,"wrong":0,"last":0}
   ],
   "deleted": {}
 }
