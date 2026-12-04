@@ -6,7 +6,7 @@
     {"id":"wmx8i284zkx368","en":"applicant","zh":"申請者：應徵者","pos":"n.","note":"","created":1796359493555,"upd":1796359493555,"right":0,"wrong":0,"last":0},
     {"id":"wmx8ihvlwzk5j0","en":"requirement","zh":"必要條件","pos":"n.","note":"","created":1796360223812,"upd":1796360240875,"right":0,"wrong":0,"last":0},
     {"id":"wmx8ijcad9x85t","en":"meet","zh":"滿足，符合","pos":"v.","note":"","created":1796360292085,"upd":1796360321847,"right":0,"wrong":0,"last":0},
-    {"id":"wmx8imduj78enn","en":"confidence 信心","zh":"自信；信任 n","pos":"","note":"","created":1796360434075,"upd":1796360434075,"right":0,"wrong":0,"last":0}
+    {"id":"wmx8imduj78enn","en":"confidence","zh":"信心，自信；信任","pos":"n.","note":"","created":1796360434075,"upd":1796360448499,"right":0,"wrong":0,"last":0}
   ],
   "deleted": {}
 }
