@@ -105,6 +105,29 @@ details summary{cursor:pointer;color:var(--co);font-weight:500;min-height:32px}
 .empty{color:var(--mut);text-align:center;padding:28px 10px}
 .status{font-size:13px;color:var(--mut)}.status.err{color:var(--bad)}
 code{background:var(--soft);padding:1px 5px;border-radius:5px;font-size:.92em;overflow-wrap:anywhere}
+/* 卡片：3D 翻面。.inner 轉 180 度，正反兩面用 backface-visibility 藏住背面 */
+.cctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.cctl select{width:auto}
+.seg{display:flex;background:var(--soft);padding:4px;border-radius:12px;gap:4px}
+.seg button{border:0;background:none;color:var(--mut);min-height:40px;padding:0 14px;border-radius:9px;cursor:pointer;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--co);color:#fff}
+.flash{perspective:1400px;max-width:560px;margin:0 auto;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:22px}
+.flash .inner{position:relative;min-height:340px;transition:transform .5s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.flash.flipped .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:22px;padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow-wrap:anywhere}
+.face.front{background:var(--co);color:#fff;box-shadow:0 18px 40px -22px var(--co2)}
+.face.back{background:#fff;color:#15182b;border:2px solid var(--co);transform:rotateY(180deg)}
+.face .w{font-size:clamp(36px,8vw,60px);line-height:1.1}
+.face .z{font-weight:700;font-size:clamp(28px,6vw,44px);line-height:1.2}
+.face .p{font-family:Newsreader,Georgia,serif;font-size:18px;background:var(--hi);color:#15182b;border-radius:999px;padding:2px 14px}
+.face .ex{font-size:16px;color:#5b6075;max-width:32em}
+.face .tip{position:absolute;bottom:14px;left:0;right:0;font-size:13px;opacity:.7}
+.face .spk{position:absolute;top:14px;right:14px}   /* 喇叭放右上角，點卡片中間不會誤觸 */
+.face.back .spk{color:var(--co)}
+.cnav{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:560px;margin:16px auto 0}
+.cnav .pos{color:var(--mut);font-size:15px;white-space:nowrap}
+.chint{text-align:center;color:var(--mut);font-size:13px;margin-top:10px}
+@media(prefers-reduced-motion:reduce){.flash .inner{transition:none}}
 @media(max-width:640px){
  .g2,.g2b{grid-template-columns:1fr}.modes{grid-template-columns:1fr}.choices{grid-template-columns:1fr}
  .item{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"s w st" "s z z" "a a a"}
@@ -123,6 +146,7 @@ code{background:var(--soft);padding:1px 5px;border-radius:5px;font-size:.92em;ov
   </div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tab-quiz" aria-selected="true" data-act="tab" data-v="quiz">測驗</button>
+    <button role="tab" id="tab-cards" aria-selected="false" data-act="tab" data-v="cards">卡片</button>
     <button role="tab" id="tab-lib" aria-selected="false" data-act="tab" data-v="lib">單字庫</button>
     <button role="tab" id="tab-sync" aria-selected="false" data-act="tab" data-v="sync">同步</button>
   </div>
@@ -130,6 +154,18 @@ code{background:var(--soft);padding:1px 5px;border-radius:5px;font-size:.92em;ov
 
 <main>
 <section id="quiz"></section>
+
+<section id="cards" class="hidden">
+  <div class="cctl">
+    <div class="seg" role="group" aria-label="卡片正面">
+      <button data-act="cfront" data-v="en" aria-pressed="true">正面英文</button>
+      <button data-act="cfront" data-v="zh" aria-pressed="false">正面中文</button>
+    </div>
+    <select id="cSrc" aria-label="範圍"><option value="all">全部單字</option><option value="wrong">只看答錯過的</option></select>
+    <button class="btn" data-act="cshuffle">重新洗牌</button>
+  </div>
+  <div id="cardBox"></div>
+</section>
 
 <section id="lib" class="hidden">
   <div class="panel">
@@ -464,12 +500,61 @@ function saveSync(){
   sync().then(()=>{const s=$('#status');setMsg('#syncMsg',s.textContent,s.classList.contains('err')?'err':'ok')});
 }
 
+/* ---------- 卡片 ---------- */
+let F=null;   // {ids:[單字 id 依洗牌後順序], i:目前第幾張, flipped:是否翻到背面}
+function cardDeck(){
+  let p=words.slice();if(prefs.csrc==='wrong')p=p.filter(w=>w.wrong>0);
+  F={ids:shuffle(p.map(w=>w.id)),i:0,flipped:false};
+}
+function renderCard(){
+  const box=$('#cardBox');
+  document.querySelectorAll('[data-act=cfront]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(prefs.cfront||'en')));
+  $('#cSrc').value=prefs.csrc||'all';
+  if(!F)cardDeck();
+  F.ids=F.ids.filter(byId);                       // 同步後被刪掉的字就跳過
+  if(!F.ids.length){box.innerHTML=`<div class="empty">${words.length?'目前沒有答錯過的單字':'還沒有單字'}。<br><button class="btn pri" data-act="tab" data-v="lib" style="margin-top:12px">去單字庫新增</button></div>`;return}
+  if(F.i>=F.ids.length)F.i=F.ids.length-1;
+  const w=byId(F.ids[F.i]),en=(prefs.cfront||'en')==='en';
+  const say=`<button class="spk" data-act="say" data-t="${esc(w.en)}" aria-label="念 ${esc(w.en)}">${SPK}</button>`;
+  const enBig=`<div class="w en">${esc(w.en)}</div>`,zhBig=`<div class="z">${esc(w.zh)}</div>`;
+  const back=(w.pos?`<span class="p">${esc(w.pos)}</span>`:'')+(en?zhBig:enBig+say)+(w.note?`<div class="ex en">${esc(w.note)}</div>`:'');
+  box.innerHTML=`<div class="flash${F.flipped?' flipped':''}" id="flash" data-act="flip" role="button" tabindex="0" aria-label="翻面">
+    <div class="inner">
+      <div class="face front" aria-hidden="${F.flipped}">${en?enBig+say:zhBig}<div class="tip">點一下翻面</div></div>
+      <div class="face back" aria-hidden="${!F.flipped}">${back}</div>
+    </div></div>
+    <div class="cnav"><button class="btn" data-act="cprev" ${F.i===0?'disabled':''}>← 上一張</button><span class="pos">${F.i+1} / ${F.ids.length}</span><button class="btn pri" data-act="cnext">${F.i+1>=F.ids.length?'重新洗牌':'下一張 →'}</button></div>
+    <div class="chint">左右滑動也能換卡．電腦可用空白鍵翻面、← → 換卡</div>`;
+}
+function flip(){const c=$('#flash');if(!c||!F)return;F.flipped=!F.flipped;c.classList.toggle('flipped',F.flipped);
+  c.querySelector('.front').setAttribute('aria-hidden',F.flipped);c.querySelector('.back').setAttribute('aria-hidden',!F.flipped)}
+function cardGo(d){
+  if(!F||!F.ids.length)return;
+  if(d>0&&F.i+1>=F.ids.length){cardDeck();renderCard();return}   // 最後一張再按下一張 → 重新洗牌
+  const n=F.i+d;if(n<0||n>=F.ids.length)return;
+  F.i=n;F.flipped=false;renderCard();
+}
+// 手機左右滑動換卡：水平移動超過 50px、垂直小於 40px 才算滑動。
+// 滑動時取消這次觸控的預設行為（不會被當成「點一下翻面」），等觸控結束後才換卡
+{let sx=0,sy=0;
+ document.addEventListener('touchstart',e=>{if(!e.target.closest('#flash'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+ document.addEventListener('touchend',e=>{if(!e.target.closest('#flash'))return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+   if(Math.abs(dx)>50&&Math.abs(dy)<40){e.preventDefault();setTimeout(()=>cardGo(dx<0?1:-1),0)}},{passive:false});
+}
+document.addEventListener('keydown',e=>{
+  if($('#cards').classList.contains('hidden')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key===' '||(e.key==='Enter'&&e.target.id==='flash')){e.preventDefault();flip()}
+  else if(e.key==='ArrowRight'){e.preventDefault();cardGo(1)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();cardGo(-1)}
+});
+
 /* ---------- 事件 ---------- */
 function tab(v){
-  for(const k of ['quiz','lib','sync']){$('#tab-'+k).setAttribute('aria-selected',v===k);$('#'+k).classList.toggle('hidden',v!==k)}
+  for(const k of ['quiz','cards','lib','sync']){$('#tab-'+k).setAttribute('aria-selected',v===k);$('#'+k).classList.toggle('hidden',v!==k)}
   if(v==='quiz'&&(!Q||Q.finished)){Q=null;renderSetup()}
   if(v==='lib'){renderList();$('#fEn').focus()}
   if(v==='sync')renderSync();
+  if(v==='cards')renderCard();
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]');if(!t)return;
@@ -477,6 +562,11 @@ document.addEventListener('click',e=>{
   if(act!=='del'&&armed){armed=null;renderList()}
   switch(act){
     case 'tab':tab(t.dataset.v);break;
+    case 'flip':flip();break;
+    case 'cprev':cardGo(-1);break;
+    case 'cnext':cardGo(1);break;
+    case 'cshuffle':cardDeck();renderCard();break;
+    case 'cfront':prefs.cfront=t.dataset.v;savePrefs();F&&(F.flipped=false);renderCard();break;
     case 'pos':{const v=t.dataset.v;posSel.has(v)?posSel.delete(v):posSel.add(v);t.setAttribute('aria-pressed',posSel.has(v));break}
     case 'say':speak(t.dataset.t);break;
     case 'start':startQuiz();break;
@@ -509,6 +599,7 @@ document.addEventListener('change',e=>{
   else if(id==='sAuto'){prefs.auto=e.target.checked;savePrefs()}
   else if(id==='sSlow'){prefs.slow=e.target.checked;savePrefs()}
   else if(id==='sort')renderList();
+  else if(id==='cSrc'){prefs.csrc=e.target.value;savePrefs();cardDeck();renderCard()}
 });
 $('#q').addEventListener('input',renderList);
 document.addEventListener('keydown',e=>{
